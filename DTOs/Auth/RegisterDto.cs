@@ -1,0 +1,23 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace TaskManagment.Api.DTOs.Auth
+{
+    public class RegisterDto
+    {
+        [Required(ErrorMessage = "Name is required")]
+        [MaxLength(100, ErrorMessage = "Name cannot exceed 100 characters")]
+        public string Name { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Email is required")]
+        [EmailAddress(ErrorMessage = "Invalid email address")]
+        [MaxLength(150, ErrorMessage = "Email cannot exceed 150 characters")]
+        public string Email { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Password is required")]
+        [MinLength(6, ErrorMessage = "Password must be at least 6 characters")]
+        public string Password { get; set; } = string.Empty;
+
+        [RegularExpression("^(Admin|User)$", ErrorMessage = "Role must be Admin or User")]
+        public string Role { get; set; } = "User";
+    }
+}

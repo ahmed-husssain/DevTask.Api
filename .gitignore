@@ -1,0 +1,14 @@
+## .NET Core / Visual Studio
+bin/
+obj/
+*.user
+*.userosscache
+*.sln.docstates
+.vs/
+.idea/
+.vscode/
+
+## Secrets & Logs
+*.log
+appsettings.Production.json
+.env

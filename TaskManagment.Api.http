@@ -1,0 +1,213 @@
+@TaskManagment_Api_HostAddress = https://localhost:7080
+@AdminToken = your_admin_jwt_token_here
+@UserToken = your_user_jwt_token_here
+
+### ===================================================
+### 1. AUTHENTICATION & REGISTRATION
+### ===================================================
+
+### 1.1 Register Admin User
+POST {{TaskManagment_Api_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Admin User",
+  "email": "admin@devtask.com",
+  "password": "Password123!",
+  "role": "Admin"
+}
+
+### 1.2 Register Standard User
+POST {{TaskManagment_Api_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "John Doe",
+  "email": "john@devtask.com",
+  "password": "Password123!",
+  "role": "User"
+}
+
+### 1.3 Test Duplicate Email (Expect: 409 Conflict)
+POST {{TaskManagment_Api_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Duplicate User",
+  "email": "admin@devtask.com",
+  "password": "Password123!",
+  "role": "User"
+}
+
+### 1.4 Test Validation Failure (Expect: 400 Bad Request)
+POST {{TaskManagment_Api_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "",
+  "email": "not-an-email",
+  "password": "123"
+}
+
+### 1.5 Login Admin (Copy the "token" from response into @AdminToken)
+POST {{TaskManagment_Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@devtask.com",
+  "password": "Password123!"
+}
+
+### 1.6 Login Standard User (Copy the "token" from response into @UserToken)
+POST {{TaskManagment_Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "john@devtask.com",
+  "password": "Password123!"
+}
+
+### 1.7 Test Wrong Password (Expect: 401 Unauthorized)
+POST {{TaskManagment_Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@devtask.com",
+  "password": "WrongPassword!"
+}
+
+### 1.8 Get Current Profile (Me)
+GET {{TaskManagment_Api_HostAddress}}/api/auth/me
+Authorization: Bearer {{AdminToken}}
+
+
+### ===================================================
+### 2. PROJECTS CRUD
+### ===================================================
+
+### 2.1 Create Project (Admin Only -> Expect: 201 Created)
+POST {{TaskManagment_Api_HostAddress}}/api/projects
+Authorization: Bearer {{AdminToken}}
+Content-Type: application/json
+
+{
+  "name": "DevTask Management API",
+  "description": "Backend API for managing developer tasks and projects",
+  "deadline": "2026-12-31T23:59:59Z"
+}
+
+### 2.2 Create Project as Standard User (Expect: 403 Forbidden)
+POST {{TaskManagment_Api_HostAddress}}/api/projects
+Authorization: Bearer {{UserToken}}
+Content-Type: application/json
+
+{
+  "name": "Unauthorized Project",
+  "description": "This should fail"
+}
+
+### 2.3 Get Projects List (Paginated)
+GET {{TaskManagment_Api_HostAddress}}/api/projects?page=1&pageSize=10
+Authorization: Bearer {{AdminToken}}
+
+### 2.4 Get Project by ID
+GET {{TaskManagment_Api_HostAddress}}/api/projects/1
+Authorization: Bearer {{AdminToken}}
+
+### 2.5 Update Project (Admin Only)
+PUT {{TaskManagment_Api_HostAddress}}/api/projects/1
+Authorization: Bearer {{AdminToken}}
+Content-Type: application/json
+
+{
+  "name": "DevTask Management API (Updated)",
+  "description": "Production-ready backend API in .NET 8",
+  "deadline": "2026-12-31T23:59:59Z",
+  "status": "Active"
+}
+
+
+### ===================================================
+### 3. TASKS CRUD
+### ===================================================
+
+### 3.1 Create Task 1 under Project 1
+POST {{TaskManagment_Api_HostAddress}}/api/projects/1/tasks
+Authorization: Bearer {{AdminToken}}
+Content-Type: application/json
+
+{
+  "title": "Configure SQL Server & EF Core",
+  "description": "Setup Code-First migrations and connection string",
+  "priority": "High",
+  "dueDate": "2026-09-01T18:00:00Z"
+}
+
+### 3.2 Create Task 2 under Project 1
+POST {{TaskManagment_Api_HostAddress}}/api/projects/1/tasks
+Authorization: Bearer {{AdminToken}}
+Content-Type: application/json
+
+{
+  "title": "Implement JWT Bearer Authentication",
+  "description": "Add BCrypt hashing and token authorization middleware",
+  "priority": "High",
+  "dueDate": "2026-09-05T18:00:00Z"
+}
+
+### 3.3 Get All Tasks (Paginated, Filtered, Sorted)
+GET {{TaskManagment_Api_HostAddress}}/api/tasks?status=Todo&priority=High&sortBy=dueDate&page=1&pageSize=10
+Authorization: Bearer {{AdminToken}}
+
+### 3.4 Get Task by ID
+GET {{TaskManagment_Api_HostAddress}}/api/tasks/1
+Authorization: Bearer {{AdminToken}}
+
+### 3.5 Update Task Status
+PUT {{TaskManagment_Api_HostAddress}}/api/tasks/1
+Authorization: Bearer {{AdminToken}}
+Content-Type: application/json
+
+{
+  "title": "Configure SQL Server & EF Core",
+  "description": "Setup Code-First migrations and connection string",
+  "priority": "High",
+  "status": "InProgress",
+  "dueDate": "2026-09-01T18:00:00Z"
+}
+
+
+### ===================================================
+### 4. COMMENTS SYSTEM
+### ===================================================
+
+### 4.1 Add Comment to Task 1
+POST {{TaskManagment_Api_HostAddress}}/api/tasks/1/comments
+Authorization: Bearer {{AdminToken}}
+Content-Type: application/json
+
+{
+  "message": "Migration InitialCreate applied to SQLEXPRESS database successfully."
+}
+
+### 4.2 Add Second Comment to Task 1
+POST {{TaskManagment_Api_HostAddress}}/api/tasks/1/comments
+Authorization: Bearer {{UserToken}}
+Content-Type: application/json
+
+{
+  "message": "Great work! Testing all tables now."
+}
+
+### 4.3 Get Comments for Task 1
+GET {{TaskManagment_Api_HostAddress}}/api/tasks/1/comments
+Authorization: Bearer {{AdminToken}}
+
+
+### ===================================================
+### 5. DASHBOARD ANALYTICS
+### ===================================================
+
+### 5.1 Get Dashboard Statistics
+GET {{TaskManagment_Api_HostAddress}}/api/dashboard
+Authorization: Bearer {{AdminToken}}
