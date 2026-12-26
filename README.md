@@ -160,8 +160,8 @@
 ### 2. Clone & Configure
 ```powershell
 # Clone the repository
-git clone https://github.com/your-username/DevTask.Api.git
-cd DevTask.Api/TaskManagment.Api
+git clone https://github.com/ahmed-husssain/DevTask.Api.git
+cd DevTask.Api
 
 # Restore NuGet dependencies
 dotnet restore
@@ -174,7 +174,7 @@ dotnet ef database update
 
 ### 4. Run the API
 ```powershell
-dotnet run
+dotnet run --launch-profile https
 ```
 
 ### 5. Open Swagger UI
@@ -191,7 +191,7 @@ https://localhost:7080/swagger
 2. **Login:** Execute `POST /api/auth/login` and copy the returned `token`.
 3. **Authorize Swagger:** Click the green **Authorize 🔒** button at the top of Swagger UI and paste your JWT token.
 4. **Execute Endpoints:** You can now create projects, manage tasks, post comments, and view dashboard analytics!
-5. **Visual Studio 1-Click Test:** Open [TaskManagment.Api.http](file:///c:/Users/FairCom/source/repos/TaskManagment.Api/TaskManagment.Api/TaskManagment.Api.http) to execute all pre-configured test scenarios with 1 click.
+5. **Visual Studio 1-Click Test:** Open [TaskManagment.Api.http](TaskManagment.Api.http) to execute all pre-configured test scenarios with 1 click.
 
 ---
 
